@@ -20,6 +20,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Phase 2D : page de transition des anciens liens e-mail (?code=… lu puis retiré de l'adresse).
+        source: "/connexion/recuperation",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "no-store" },
+        ],
+      },
+      {
         // Réduit la fuite du token via l’en-tête Referer (historique / analytics).
         source: "/waitlist/confirm",
         headers: [

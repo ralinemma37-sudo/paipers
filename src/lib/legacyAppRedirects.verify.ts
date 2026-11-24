@@ -24,7 +24,8 @@ for (const rule of LEGACY_APP_REDIRECTS) {
   assert.ok(!("permanent" in rule), `${rule.source} : permanent interdit`);
   assert.ok(rule.source !== "/" && !FORBIDDEN_SOURCE.test(rule.source), `${rule.source} : source protégée`);
   assert.ok(!/^\/:|^\/\(|\*/.test(rule.source), `${rule.source} : joker en tête ou motif trop large`);
-  assert.ok(rule.destination === "/app" || rule.destination.startsWith("/app/"), `${rule.destination} : cible hors /app`);
+  const transition = rule.source === "/login" && rule.destination === "/connexion/recuperation?next=&redirect=";
+  assert.ok(transition || rule.destination === "/app" || rule.destination.startsWith("/app/"), `${rule.destination} : cible hors /app`);
   assert.ok(!/^[a-z]+:|^\/\//i.test(rule.destination), `${rule.destination} : cible externe`);
   for (const h of [...(rule.has ?? []), ...(rule.missing ?? [])]) assert.equal(h.type, "query");
   pass();
@@ -34,7 +35,12 @@ assert.equal(LEGACY_APP_REDIRECTS.filter((r) => r.source === "/auth").length, 1)
 pass();
 
 // Exception admin : valeur EXACTE (Next ajoute ^…$), aucun motif.
-const login = LEGACY_APP_REDIRECTS.find((r) => r.source === "/login");
+// Phase 2D : liens e-mail (?code=, erreurs) vers la page de transition, AVANT l'exception admin et /app/login.
+const loginRules = LEGACY_APP_REDIRECTS.filter((r) => r.source === "/login");
+assert.deepEqual(loginRules.slice(0, 3).map((r) => r.has?.[0]?.key), ["code", "error_code", "error_description"]);
+for (const r of loginRules.slice(0, 3)) assert.equal(r.destination, "/connexion/recuperation?next=&redirect=");
+pass();
+const login = LEGACY_APP_REDIRECTS.find((r) => r.source === "/login" && r.missing);
 assert.ok(login && login.destination === "/app/login?next=&redirect=");
 assert.equal(LEGACY_APP_REDIRECTS.find((r) => r.source === "/auth")?.destination, "/app/login?next=&redirect=");
 assert.deepEqual(login.missing, [{ type: "query", key: "next", value: ADMIN_LOGIN_NEXT }]);

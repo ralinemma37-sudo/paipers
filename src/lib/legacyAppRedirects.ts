@@ -38,6 +38,9 @@ export const UUID_PATTERN =
 /** Cible des règles de connexion : next et redirect vidés (voir l'en-tête). */
 export const APP_LOGIN_TARGET = "/app/login?next=&redirect=";
 
+/** Phase 2D : anciens liens e-mail (?code=… ou erreur du fournisseur) → page de transition du site. */
+export const RECOVERY_TRANSITION_TARGET = "/connexion/recuperation?next=&redirect=";
+
 /** Seule destination pour laquelle l'ancienne page /login reste servie. */
 export const ADMIN_LOGIN_NEXT = "/admin/waitlist";
 
@@ -80,7 +83,10 @@ const r = (source: string, destination: string, extra: Partial<LegacyRedirect> =
 
 /** Ordre significatif : la première règle qui correspond gagne. */
 export const LEGACY_APP_REDIRECTS: LegacyRedirect[] = [
-  // Authentification.
+  // Authentification. Liens e-mail de l'ancien site d'abord (le code reste dans l'adresse pour la page).
+  r("/login", RECOVERY_TRANSITION_TARGET, { has: [{ type: "query", key: "code" }] }),
+  r("/login", RECOVERY_TRANSITION_TARGET, { has: [{ type: "query", key: "error_code" }] }),
+  r("/login", RECOVERY_TRANSITION_TARGET, { has: [{ type: "query", key: "error_description" }] }),
   r("/login", APP_LOGIN_TARGET, { missing: [{ type: "query", key: "next", value: ADMIN_LOGIN_NEXT }] }),
   r("/signup", "/app/signup"),
   r("/auth", APP_LOGIN_TARGET),
