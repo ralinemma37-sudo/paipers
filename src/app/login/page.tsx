@@ -36,7 +36,10 @@ function safeInternalRedirect(raw: string | null): string {
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get("next") ?? searchParams.get("redirect");
+  // Phase 2B : même valeur que celle testée par la redirection de next.config.ts (Next lit la DERNIÈRE valeur
+  // d’un paramètre répété) ; la page n’est servie que pour ?next=/admin/waitlist. Voir src/lib/legacyAppRedirects.ts.
+  const nextValues = searchParams.getAll("next");
+  const next = nextValues.length > 0 ? nextValues[nextValues.length - 1] : searchParams.get("redirect");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

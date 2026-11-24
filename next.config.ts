@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { LEGACY_APP_REDIRECTS } from "./src/lib/legacyAppRedirects";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
@@ -6,6 +7,10 @@ const nextConfig: NextConfig = {
    * L'appli Paipers (version web de l'appli mobile) est copiée dans public/app.
    * Toute adresse /app/… sans fichier correspondant renvoie à la page de l'appli, qui affiche le bon écran.
    */
+  /** Phase 2B : anciennes pages de l’appli → /app (307 temporaires). Voir src/lib/legacyAppRedirects.ts. */
+  async redirects() {
+    return LEGACY_APP_REDIRECTS;
+  },
   async rewrites() {
     return [
       { source: "/app", destination: "/app/index.html" },
