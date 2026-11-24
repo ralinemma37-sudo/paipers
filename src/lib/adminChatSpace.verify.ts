@@ -146,7 +146,12 @@ void (async () => {
 
   // ——— Code branché ———
   const root = join(__dirname, "../..");
-  const mirror = readFileSync(join(root, "src/lib/adminChatIntentRouterMirror.ts"));
+  // Phase 2B : fins de ligne normalisées avant l'empreinte (copie de travail Windows en CRLF, contenu Git en LF).
+  // Seules les paires CR+LF deviennent LF : toute autre modification du miroir change l'empreinte.
+  const mirror = Buffer.from(
+    readFileSync(join(root, "src/lib/adminChatIntentRouterMirror.ts"), "utf8").replace(/\r\n/g, "\n"),
+    "utf8",
+  );
   assert.equal(
     createHash("sha256").update(mirror).digest("hex"),
     // supabase/functions/admin-chat/intentRouter.ts du dépôt paipers-mobile (commit a6d4925, identique à la v37).
