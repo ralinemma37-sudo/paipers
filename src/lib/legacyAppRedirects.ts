@@ -1,10 +1,14 @@
 /**
- * Phase 2B (24/11/2026) — redirections TEMPORAIRES (307) des anciennes pages de l'appli web vers l'appli unique
+ * Phase 2B (24/11/2026) — redirections TEMPORAIRES (303 depuis la phase 2D) des anciennes pages de l'appli web vers l'appli unique
  * /app (export web de la V2). Lues par next.config.ts (redirects()), exécutées AVANT src/proxy.ts.
  *
  * Règles de sécurité (contrôlées par legacyAppRedirects.verify.ts) :
  * - jamais /api, /auth/…, /app, /legal, /waitlist, /admin, /_next, /brand ni « / » en source ;
  * - toutes les cibles sont des chemins internes sous /app ; aucune règle permanente ;
+ * - 303 (phase 2D) : le navigateur suit TOUJOURS en GET (HEAD reste HEAD). En 307, un ancien POST, PUT, PATCH,
+ *   DELETE ou OPTIONS était relancé tel quel sur /app (fichier statique) → 500. Aucune de ces pages n'offrait
+ *   d'écriture (pas de Server Action ; avant les redirections, le proxy renvoyait toute méthode vers /login).
+ *   La configuration Next ne peut pas filtrer par méthode : un refus exigerait une modification de src/proxy.ts ;
  * - /login reste servie pour la seule destination ?next=/admin/waitlist (parcours admin de src/proxy.ts, dont la
  *   session est lue dans les cookies, que la V2 n'utilise pas). Next teste la DERNIÈRE valeur d'un paramètre
  *   répété : la page /login lit donc elle aussi la dernière valeur de next (voir src/app/login/page.tsx) ;
@@ -22,7 +26,7 @@
 export type LegacyRedirect = {
   source: string;
   destination: string;
-  permanent: false;
+  statusCode: 303;
   has?: { type: "query"; key: string; value?: string }[];
   missing?: { type: "query"; key: string; value?: string }[];
 };
@@ -70,7 +74,7 @@ const GENERATE_PAGES = ["rediger-document", "remplir-document", "select-document
 const r = (source: string, destination: string, extra: Partial<LegacyRedirect> = {}): LegacyRedirect => ({
   source,
   destination,
-  permanent: false,
+  statusCode: 303,
   ...extra,
 });
 

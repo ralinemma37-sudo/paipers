@@ -17,10 +17,11 @@ import {
 let ok = 0;
 const pass = () => (ok += 1);
 
-// T-SEC — aucune source protégée, aucune cible externe, rien de permanent.
+// T-SEC — aucune source protégée, aucune cible externe, rien de permanent (303 temporaire, suivi en GET).
 const FORBIDDEN_SOURCE = /^\/(api|auth\/|app|legal|waitlist|admin|_next|brand)(\/|$)/;
 for (const rule of LEGACY_APP_REDIRECTS) {
-  assert.equal(rule.permanent, false, `${rule.source} : redirection permanente`);
+  assert.equal(rule.statusCode, 303, `${rule.source} : 303 attendu (temporaire, suivi en GET)`);
+  assert.ok(!("permanent" in rule), `${rule.source} : permanent interdit`);
   assert.ok(rule.source !== "/" && !FORBIDDEN_SOURCE.test(rule.source), `${rule.source} : source protégée`);
   assert.ok(!/^\/:|^\/\(|\*/.test(rule.source), `${rule.source} : joker en tête ou motif trop large`);
   assert.ok(rule.destination === "/app" || rule.destination.startsWith("/app/"), `${rule.destination} : cible hors /app`);
