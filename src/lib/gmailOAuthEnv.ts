@@ -1,8 +1,13 @@
-/** URI de callback OAuth Gmail (prod Plaidoc). */
-export const GMAIL_OAUTH_REDIRECT_URI =
-  process.env.GOOGLE_REDIRECT_URI?.trim() ||
-  process.env.GOOGLE_GMAIL_REDIRECT_URI?.trim() ||
-  "https://paipers.vercel.app/auth/gmail/callback";
+import { qaOAuthRedirectOrEmpty, requireQaServiceSupabaseUrl } from "@/lib/qaIsolation/qaWebConfig";
+
+/**
+ * URI de callback OAuth Gmail. AF-04-B (branche QA-A) : plus de repli ; l'adresse doit se trouver sous une origine
+ * QA approuvée, sinon elle est vide et la configuration est signalée manquante (parcours refusé).
+ * Les routes OAuth restent verrouillées (410) : ce module ne les réactive pas.
+ */
+export const GMAIL_OAUTH_REDIRECT_URI = qaOAuthRedirectOrEmpty(
+  process.env.GOOGLE_REDIRECT_URI?.trim() || process.env.GOOGLE_GMAIL_REDIRECT_URI?.trim(),
+);
 
 export function resolveGmailOAuthEnv():
   | { ok: true; clientId: string; redirectUri: string }
@@ -32,7 +37,12 @@ export function resolveGmailServerEnv():
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim() ?? "";
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim() ?? "";
   const redirectUri = GMAIL_OAUTH_REDIRECT_URI;
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ?? "";
+  let supabaseUrl = "";
+  try {
+    supabaseUrl = requireQaServiceSupabaseUrl(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  } catch {
+    supabaseUrl = "";
+  }
   const serviceKey =
     process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
     process.env.supabase_service_role_key?.trim() ||
@@ -41,6 +51,7 @@ export function resolveGmailServerEnv():
   const missing: string[] = [];
   if (!clientId) missing.push("GOOGLE_CLIENT_ID");
   if (!clientSecret) missing.push("GOOGLE_CLIENT_SECRET");
+  if (!redirectUri) missing.push("GOOGLE_REDIRECT_URI");
   if (!supabaseUrl) missing.push("NEXT_PUBLIC_SUPABASE_URL");
   if (!serviceKey) missing.push("SUPABASE_SERVICE_ROLE_KEY");
   if (missing.length > 0) return { ok: false, missing };

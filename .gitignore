@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# AF-04-B (branche QA-A) : ancien export de l'appli retiré ; un nouvel export contrôlé devra être ajouté
+# explicitement après vérification (scripts/qa-isolation/check-qa-bundle.mjs du dépôt mobile).
+/public/app/
+# approbation locale de l'opérateur, jamais versionnée
+/.qa-guard/approved-target.json

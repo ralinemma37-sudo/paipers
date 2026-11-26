@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "supabaseRef": "ccegqmimjymgonocswsk",
+  "supabaseUrl": "https://ccegqmimjymgonocswsk.supabase.co",
+  "approvedPublicKeySha256": [],
+  "approvedWebOrigins": [],
+  "approvedLoopbackOrigins": ["http://localhost:3000", "http://127.0.0.1:3000"],
+  "easProjectId": null,
+  "iosQaIdentifiersApproved": false,
+  "note": "AF-04-B : configuration volontairement bloquante. Les empreintes de clé, les origines web, le projet EAS QA et les identifiants Apple QA ne seront ajoutés qu'après approbation explicite de l'opérateur."
+}

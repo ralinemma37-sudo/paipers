@@ -1,0 +1,3 @@
+#!/bin/sh
+# AF-04-B : garde operateur QA-A. Commande refusee, rien n'est transmis.
+exec node "$(dirname "$0")/../qa-guard.mjs" supabase "$@"

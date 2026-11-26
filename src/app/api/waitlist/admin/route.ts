@@ -5,6 +5,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getServiceSupabase } from "@/lib/supabaseAdmin";
+import { qaPublicSupabaseOrNull } from "@/lib/qaIsolation/qaWebConfig";
 import { isWaitlistAdminEmail } from "@/lib/waitlist/admin";
 import type { WaitlistRow } from "@/lib/waitlist/types";
 
@@ -22,8 +23,15 @@ async function requireAdmin(req: Request) {
       error: NextResponse.json({ error: "Config manquante" }, { status: 503 }),
     };
   }
-  const userClient = createClient(url, anon, {
-    global: { headers: { Authorization: auth } },
+  // AF-04-B (branche QA-A) : cible et clé contrôlées, requêtes limitées à QA-A.
+  const qa = qaPublicSupabaseOrNull(url, anon);
+  if (!qa) {
+    return {
+      error: NextResponse.json({ error: "Config manquante" }, { status: 503 }),
+    };
+  }
+  const userClient = createClient(qa.url, qa.anon, {
+    global: { headers: { Authorization: auth }, fetch: qa.fetch },
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const token = auth.slice(7);

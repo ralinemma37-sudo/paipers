@@ -3,10 +3,10 @@
  * Design / contenu uniquement — pas de logique métier waitlist.
  */
 
-const WAITLIST_PUBLIC_ORIGIN =
-  (process.env.NEXT_PUBLIC_APP_URL || process.env.APP_URL || "https://plaidoc.fr")
-    .trim()
-    .replace(/\/$/, "") || "https://plaidoc.fr";
+import { qaAppOriginOrNull, qaEmailRecipientsAllowed } from "@/lib/qaIsolation/qaWebConfig";
+
+/** AF-04-B (branche QA-A) : origine QA approuvée seulement (plus de repli) ; vide = envoi refusé. */
+const WAITLIST_PUBLIC_ORIGIN = qaAppOriginOrNull() ?? "";
 
 const LOGO_PATH = "/brand/splash-logo-light.png";
 const PRIVACY_URL = `${WAITLIST_PUBLIC_ORIGIN}/legal/politique-confidentialite`;
@@ -178,6 +178,9 @@ export async function sendWaitlistConfirmEmail(params: {
       error: "email_not_configured",
     };
   }
+  // AF-04-B (branche QA-A) : envoi refusé sans origine approuvée, sans activation explicite, ou hors destinataires de test.
+  if (!WAITLIST_PUBLIC_ORIGIN) return { ok: false, error: "qa_origin_not_approved" };
+  if (!qaEmailRecipientsAllowed([params.to])) return { ok: false, error: "qa_email_blocked" };
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",

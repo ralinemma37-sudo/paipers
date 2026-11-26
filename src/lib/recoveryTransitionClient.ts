@@ -7,6 +7,7 @@
  * (src/lib/supabase.ts le fournit aussi aux composants de la mise en page) : un seul échange possible.
  */
 import { createServerClient, parseCookieHeader, serializeCookieHeader } from "@supabase/ssr";
+import { requireQaPublicSupabase } from "@/lib/qaIsolation/qaWebConfig";
 
 export const RECOVERY_TRANSITION_PATH = "/connexion/recuperation";
 
@@ -43,6 +44,8 @@ export function createRecoveryTransitionClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
   if (!url || !anon) throw new Error("Configuration Supabase manquante.");
-  cached = build(url, anon);
+  // AF-04-B (branche QA-A) : cible et clé contrôlées, sinon exception.
+  const qa = requireQaPublicSupabase(url, anon);
+  cached = build(qa.url, qa.anon);
   return cached;
 }

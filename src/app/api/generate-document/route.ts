@@ -7,6 +7,7 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 import { requireWebUser } from "@/lib/server/requireWebUser";
+import { qaServiceApproved } from "@/lib/qaIsolation/qaWebConfig";
 
 const GENERATE_TYPE_MAX = 200;
 const GENERATE_DETAILS_MAX = 8000;
@@ -47,6 +48,10 @@ export async function POST(req: Request) {
         },
         { status: 503 },
       );
+    }
+    // AF-04-B (branche QA-A) : OpenAI désactivé sauf activation explicite et approuvée.
+    if (!qaServiceApproved("OPENAI")) {
+      return NextResponse.json({ error: "Génération indisponible en QA-A." }, { status: 503 });
     }
 
     const client = new OpenAI({ apiKey });

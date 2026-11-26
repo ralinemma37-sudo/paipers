@@ -1,8 +1,12 @@
 /**
  * Liens et textes de partage organique Plaidoc (aucune donnée personnelle).
+ * AF-04-B (branche QA-A) : plus de lien codé vers le site réel ; lien construit seulement sur une origine QA approuvée.
  */
+import { qaAppOriginOrNull } from "@/lib/qaIsolation/qaWebConfig";
 
-export const WAITLIST_SHARE_URL = "https://plaidoc.fr/#waitlist";
+const QA_SHARE_ORIGIN = qaAppOriginOrNull();
+
+export const WAITLIST_SHARE_URL = QA_SHARE_ORIGIN ? `${QA_SHARE_ORIGIN}/#waitlist` : "";
 
 export const WAITLIST_SHARE_TITLE =
   "Plaidoc — Le copilote administratif intelligent";
@@ -10,8 +14,9 @@ export const WAITLIST_SHARE_TITLE =
 export const WAITLIST_SHARE_TEXT =
   "Découvre Plaidoc et rejoins sa liste d’attente.";
 
-export const WAITLIST_SHARE_MESSAGE =
-  "Je viens de rejoindre la liste d’attente de Plaidoc, le futur copilote administratif intelligent. Tu peux découvrir le projet ici : https://plaidoc.fr/#waitlist";
+export const WAITLIST_SHARE_MESSAGE = WAITLIST_SHARE_URL
+  ? `Je viens de rejoindre la liste d’attente de Plaidoc, le futur copilote administratif intelligent. Tu peux découvrir le projet ici : ${WAITLIST_SHARE_URL}`
+  : "Je viens de rejoindre la liste d’attente de Plaidoc, le futur copilote administratif intelligent.";
 
 export function whatsappShareUrl(message = WAITLIST_SHARE_MESSAGE): string {
   return `https://wa.me/?text=${encodeURIComponent(message)}`;

@@ -5,6 +5,7 @@ import {
   isPrivateAppPath,
   isWaitlistAdminEmailFromEnv,
 } from "@/lib/authRoutePolicy";
+import { qaPublicSupabaseOrNull } from "@/lib/qaIsolation/qaWebConfig";
 
 /**
  * Protection serveur des routes app + refresh session cookies (Next.js 16 Proxy).
@@ -16,12 +17,17 @@ export async function proxy(request: NextRequest) {
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
-  if (!url || !anon) {
-    // Sans config : ne pas casser le site public ; les pages privées restent protégées côté client.
-    return supabaseResponse;
+  // AF-04-B (branche QA-A) : configuration absente ou refusée = service indisponible (fail-closed), aucun appel.
+  const qa = qaPublicSupabaseOrNull(url, anon);
+  if (!url || !anon || !qa) {
+    return new NextResponse("QA-A : configuration refusée.", {
+      status: 503,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
+    });
   }
 
-  const supabase = createServerClient(url, anon, {
+  const supabase = createServerClient(qa.url, qa.anon, {
+    global: { fetch: qa.fetch },
     cookies: {
       getAll() {
         return request.cookies.getAll();

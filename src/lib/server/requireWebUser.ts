@@ -5,6 +5,7 @@
  * preuve. Sans configuration Supabase ou sans session valide : refus 401, message générique.
  */
 import { createServerClient } from "@supabase/ssr";
+import { qaPublicSupabaseOrNull } from "@/lib/qaIsolation/qaWebConfig";
 
 export const WEB_USER_UNAUTHORIZED_BODY = { error: "unauthorized" } as const;
 
@@ -39,12 +40,16 @@ export async function requireWebUser(req: Request): Promise<{ userId: string } |
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
   if (!url || !anon) return { response: webUserUnauthorizedResponse() };
+  // AF-04-B (branche QA-A) : configuration refusée = 401, aucun appel au serveur d'authentification.
+  const qa = qaPublicSupabaseOrNull(url, anon);
+  if (!qa) return { response: webUserUnauthorizedResponse() };
 
   const cookies = parseCookieHeader(req.headers.get("cookie"));
   if (cookies.length === 0) return { response: webUserUnauthorizedResponse() };
 
   try {
-    const supabase = createServerClient(url, anon, {
+    const supabase = createServerClient(qa.url, qa.anon, {
+      global: { fetch: qa.fetch },
       cookies: {
         getAll() {
           return cookies;

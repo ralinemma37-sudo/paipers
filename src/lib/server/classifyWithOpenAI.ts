@@ -3,6 +3,7 @@
  */
 
 import OpenAI from "openai";
+import { qaServiceApproved } from "@/lib/qaIsolation/qaWebConfig";
 
 /** Slugs canoniques stockés dans documents.category */
 export const CLASSIFY_CATEGORIES = [
@@ -65,6 +66,10 @@ export async function classifyDocumentWithOpenAI(params: {
   const apiKey = process.env.OPENAI_API_KEY?.trim();
   if (!apiKey) {
     throw new Error("openai_not_configured");
+  }
+  // AF-04-B (branche QA-A) : OpenAI désactivé sauf activation explicite et approuvée.
+  if (!qaServiceApproved("OPENAI")) {
+    throw new Error("qa_openai_not_approved");
   }
 
   const client = new OpenAI({ apiKey });
