@@ -11,7 +11,7 @@ import { PAIPERS_COLORS, PAIPERS_PALETTES, PAIPERS_SPACE } from "@/lib/paipersTh
 export const metadata: Metadata = {
   title: "Supprimer son compte Plaidoc",
   description:
-    "Comment supprimer ton compte Plaidoc et toutes tes données : depuis l'application ou par e-mail.",
+    "Comment supprimer ton compte Plaidoc et tes données : depuis l'application ou par e-mail.",
 };
 
 const CONTACT_EMAIL = "contact@plaidoc.fr";
@@ -56,8 +56,8 @@ export default function SuppressionComptePage() {
         </h1>
         <p className="paipers-text-muted" style={{ marginBottom: 24 }}>
           Cette page concerne l’application <b>Plaidoc</b> (Android et iPhone), éditée par la société{" "}
-          <b>PAIPERS</b>. Tu peux supprimer ton compte et toutes les données associées à tout moment,
-          gratuitement.
+          <b>PLAIDOC</b>. Tu peux supprimer ton compte et les données associées à tout moment,
+          gratuitement. Ce que la suppression n’efface pas est indiqué plus bas.
         </p>
 
         <section style={card}>
@@ -80,7 +80,7 @@ export default function SuppressionComptePage() {
           <h2 style={h2}>Méthode 2 — Par e-mail (sans l’application)</h2>
           <p style={p}>
             Tu n’as plus l’application ou tu n’arrives plus à te connecter ? Écris-nous à{" "}
-            <a href={`mailto:${CONTACT_EMAIL}?subject=Suppression%20de%20mon%20compte%20Paipers`}>
+            <a href={`mailto:${CONTACT_EMAIL}?subject=Suppression%20de%20mon%20compte%20Plaidoc`}>
               <b>{CONTACT_EMAIL}</b>
             </a>{" "}
             avec pour objet <b>« Suppression de mon compte Plaidoc »</b>, depuis l’adresse e-mail de ton
@@ -103,7 +103,9 @@ export default function SuppressionComptePage() {
             <li>
               <b>Ta boîte mail</b> : dans <b>Profil</b>, ouvre ta boîte Gmail ou Outlook connectée et
               touche <b>«&nbsp;Déconnecter Gmail&nbsp;»</b> (ou <b>«&nbsp;Déconnecter Outlook&nbsp;»</b>).
-              Plaidoc n’a plus accès à tes mails.
+              Plaidoc supprime alors les clés d’accès à ta boîte qu’il avait enregistrées. L’autorisation
+              donnée à Google ou à Microsoft n’est pas retirée automatiquement : tu peux la retirer depuis ton
+              compte chez eux. Les documents déjà importés restent dans Plaidoc.
             </li>
             <li>
               <b>Ta signature enregistrée</b> : dans <b>Générer</b> → <b>Mes signatures</b>, touche{" "}
@@ -126,28 +128,34 @@ export default function SuppressionComptePage() {
             <li>Tous tes documents, photos et fichiers importés, et tes dossiers.</li>
             <li>Tes signatures enregistrées et les documents que tu as générés.</li>
             <li>Tout ce que l’assistant Archi a enregistré pour toi : rappels, alertes, éléments rangés.</li>
+            <li>Les clés d’accès à ta boîte mail (Gmail, Outlook) enregistrées par Plaidoc.</li>
+            <li>Ton budget, tes abonnements, tes notifications et tes statistiques d’usage.</li>
             <li>
-              Les connexions à ta boîte mail (Gmail, Outlook) : l’accès de Plaidoc à ta boîte est
-              coupé.
+              Ton espace Professionnel si tu en es le seul membre, avec ses factures et ses données : si tu
+              dois conserver des factures ou des documents professionnels, fais-en une copie avant.
             </li>
-            <li>Ton budget, tes abonnements, tes notifications et ton espace Professionnel (si tu en es le seul membre).</li>
           </ul>
         </section>
 
         <section style={card}>
-          <h2 style={h2}>Ce qui est conservé, et combien de temps</h2>
+          <h2 style={h2}>Ce que la suppression n’efface pas</h2>
           <ul style={{ margin: 0, paddingLeft: 22, lineHeight: 1.8, listStyle: "disc" }}>
             <li>
-              Les copies techniques de sauvegarde sont effacées <b>au plus tard 30 jours</b> après la
-              suppression.
+              Les données enregistrées sur ton téléphone ou dans ton navigateur, par exemple les invitations
+              à un espace Professionnel : l’application ne les efface pas automatiquement.
             </li>
             <li>
-              Les journaux techniques de connexion (sécurité du service) sont conservés{" "}
-              <b>90 jours au maximum</b>, puis effacés.
+              L’autorisation donnée à Google ou à Microsoft pour ta boîte mail : Plaidoc ne la retire pas
+              lui-même, tu peux la retirer depuis ton compte chez eux.
             </li>
             <li>
-              Des statistiques anonymes peuvent être gardées : elles ne permettent pas de
-              t’identifier.
+              Les rapports d’erreur et avis envoyés pendant la bêta : ils sont seulement détachés de ton
+              compte.
+            </li>
+            <li>
+              Les copies présentes dans les sauvegardes techniques de notre hébergeur, effacées selon le
+              cycle de ces sauvegardes, et les journaux techniques, conservés par notre hébergeur selon sa
+              durée de conservation.
             </li>
           </ul>
         </section>

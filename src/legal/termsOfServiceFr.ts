@@ -22,7 +22,7 @@ export const termsOfServiceSectionsFr: LegalSection[] = [
   {
     title: "2. Le service",
     paragraphs: [
-      "Plaidoc vous aide à gérer vos papiers : stocker, ranger et retrouver vos documents ; recevoir des rappels d’échéances ; utiliser Archi, l’assistant fondé sur l’intelligence artificielle, pour comprendre un document, préparer un courrier ou une démarche ; signer et remplir des documents ; importer les pièces jointes de votre boîte mail si vous la connectez ; et, avec l’offre Pro, gérer un espace Professionnel (factures, clients, contacts, collaborateurs).",
+      "Plaidoc vous aide à gérer vos papiers : stocker, ranger et retrouver vos documents ; recevoir des rappels d’échéances ; utiliser Archi, l’assistant fondé sur l’intelligence artificielle, pour comprendre un document, préparer un courrier ou une démarche ; signer et remplir des documents ; importer les pièces jointes de votre boîte mail si vous la connectez ; et, avec l’offre Pro, gérer un espace Professionnel (factures, clients, contacts). Le partage de l’espace Professionnel avec des collaborateurs est en cours de développement.",
       "Nous faisons évoluer le service régulièrement. Nous faisons le nécessaire pour qu’il soit disponible et fiable, sans pouvoir garantir l’absence totale d’interruption, notamment pendant les opérations de maintenance.",
     ],
   },
@@ -30,15 +30,15 @@ export const termsOfServiceSectionsFr: LegalSection[] = [
     title: "3. Votre compte",
     paragraphs: [
       "Le service est réservé aux personnes âgées d’au moins 15 ans. Vous devez fournir des informations exactes et garder votre mot de passe secret. Toute action faite depuis votre compte est présumée faite par vous ; prévenez-nous sans délai en cas d’utilisation non autorisée.",
-      "Vous pouvez supprimer votre compte à tout moment depuis Profil › Confidentialité et légal. La suppression efface vos documents et vos données dans les conditions décrites dans la politique de confidentialité. Supprimer le compte ne résilie pas un abonnement souscrit auprès d’Apple ou de Google : pensez à le résilier aussi (article 9).",
+      "Vous pouvez supprimer votre compte à tout moment depuis Profil › Paramètres › « Supprimer mon compte ». La suppression efface vos documents et vos données dans les conditions décrites à l’article 9 de la politique de confidentialité ; si vous devez conserver des factures ou des documents professionnels, faites-en une copie avant. Supprimer le compte ne résilie pas un abonnement souscrit auprès d’Apple ou de Google : pensez à le résilier aussi (article 9).",
     ],
   },
   {
     title: "4. Espace Professionnel et espaces partagés",
     paragraphs: [
       "L’offre Pro donne accès à un espace Professionnel, séparé de votre espace Personnel. Vous restez seul responsable de la conformité de vos documents professionnels (mentions obligatoires des factures, conservation légale, déclarations).",
-      "Le titulaire d’un espace Professionnel peut y inviter des collaborateurs. Il n’invite que des personnes qui ont un lien légitime avec son activité et ne partage que des documents qu’il a le droit de communiquer. L’accès de chaque membre dépend du rôle que le titulaire lui donne. Les membres invités n’ont pas besoin de souscrire eux-mêmes l’offre Pro pour rejoindre l’espace.",
-      "Si l’abonnement du titulaire prend fin, l’accès des membres à l’espace peut être limité.",
+      "Le partage de l’espace Professionnel avec d’autres comptes Plaidoc (collaborateurs) est en cours de développement et n’est pas encore disponible. Les conditions qui s’y appliqueront (rôles, accès, responsabilités) seront ajoutées aux présentes Conditions avant son ouverture.",
+      "Si vous envoyez une invitation depuis l’application, n’invitez que des personnes qui ont un lien légitime avec votre activité. Cette invitation est enregistrée sur votre appareil et ne crée aujourd’hui aucun accès à votre espace.",
     ],
   },
   {
@@ -67,8 +67,7 @@ export const termsOfServiceSectionsFr: LegalSection[] = [
     title: "8. Offres et prix",
     paragraphs: [
       "Plaidoc propose deux abonnements mensuels : Personnel, à 6,99 € par mois, et Pro, à 29,99 € par mois. L’abonnement Pro comprend aussi l’espace Personnel. Les prix sont indiqués toutes taxes comprises (" + P.tva + ").",
-      "Essai gratuit : 7 jours pour l’offre Personnel et 14 jours pour l’offre Pro, une seule fois par personne. Aucun paiement n’est prélevé pendant l’essai. Si vous ne résiliez pas avant la fin de l’essai, l’abonnement commence et le premier mois est facturé à la fin de l’essai. Pendant l’essai, l’appli vous rappelle sa date de fin.",
-      "Parrainage : lorsqu’une personne que vous avez parrainée paie son premier mois d’abonnement, vous recevez chacun un mois gratuit. Le mois offert ne peut pas être échangé contre de l’argent.",
+      "Essai gratuit : 7 jours pour l’offre Personnel et 14 jours pour l’offre Pro, une seule fois par personne. Aucun paiement n’est prélevé pendant l’essai. Si vous ne résiliez pas avant la fin de l’essai, l’abonnement commence et le premier mois est facturé à la fin de l’essai.",
       "Le prix applicable est celui affiché au moment de la souscription. Nous pouvons faire évoluer nos prix ; nous vous prévenons au moins 30 jours à l’avance, et vous pouvez résilier avant que le nouveau prix s’applique.",
     ],
   },

@@ -14,7 +14,7 @@ export const privacyPolicySectionsFr: LegalSection[] = [
   {
     title: "1. Introduction et champ d’application",
     paragraphs: [
-      "La présente politique de confidentialité explique comment la société PLAIDOC, éditrice de Plaidoc, traite les données à caractère personnel des utilisateurs de l’application mobile Plaidoc et, le cas échéant, des services associés (site web, flux de connexion tiers).",
+      "La présente politique de confidentialité explique comment la société PLAIDOC, éditrice de Plaidoc, traite les données à caractère personnel des utilisateurs de l’application Plaidoc (iPhone, Android et version web) et du site plaidoc.fr.",
       "Elle s’applique à toute personne qui crée un compte ou utilise le service. En vous inscrivant ou en continuant à utiliser Plaidoc après en avoir pris connaissance, vous reconnaissez avoir lu cette politique.",
     ],
   },
@@ -35,10 +35,10 @@ export const privacyPolicySectionsFr: LegalSection[] = [
         "), type de compte (particulier / professionnel) si vous le renseignez.",
       "Données de profil : nom, prénom, préférences d’affichage (ex. thème clair/sombre), autres champs que vous complétez volontairement, photo de profil si vous en téléversez une.",
       "Contenus que vous fournissez : documents numériques (PDF, images, etc.), signatures électroniques enregistrées par vos soins, titres, classements en dossiers, métadonnées et éventuellement résultats d’analyse ou d’aide à la rédaction si vous utilisez ces fonctions.",
-      "Données liées à l’assistant IA : messages que vous adressez au chat, historique de conversation associé à votre compte, contexte de l’espace actif (Personnel ou Professionnel), identifiants et métadonnées de documents consultés pour répondre à votre demande — détaillé dans l’écran « Assistant IA ».",
+      "Données liées à l’assistant IA : messages que vous adressez à Archi et historique récent de la conversation (gardé sur votre appareil, voir l’article 9), contexte de l’espace actif (Personnel ou Professionnel), identifiants et métadonnées de documents consultés pour répondre à votre demande — détaillé dans l’écran « Assistant IA ».",
       "Données espace Professionnel (offre Pro) : informations sur votre activité ou entité (raison sociale, logo), contacts professionnels, factures et devis le cas échéant, données de tableau de bord et rappels liés à l’espace Pro.",
-      "Données relatives à la connexion Gmail (facultatif) : identifiants de liaison, adresse du compte connecté, et données nécessaires à la détection et à l’import de pièces jointes, ainsi qu’à l’envoi d’e-mails d’invitation à un espace partagé lorsque vous utilisez cette fonction — détaillé dans l’écran « Données et Gmail ».",
-      "Données relatives aux espaces partagés (espace Professionnel, selon offre) : nom de l’espace, type d’espace, identifiant du propriétaire, liste des membres et rôles, statut des invitations (en attente, acceptée, refusée, annulée), adresse e-mail et nom éventuel des invités, message d’invitation, dates d’envoi et de réponse.",
+      "Données relatives à la connexion d’une boîte mail (Gmail ou Outlook, facultatif) : clés d’accès, adresse du compte connecté, et données nécessaires à la lecture des messages et à l’import des pièces jointes ; pour Gmail, données nécessaires aux envois que vous demandez (documents, relances, invitations) — détaillé dans l’écran « Données et e-mail ».",
+      "Données d’invitation (espace Professionnel) : adresse e-mail et nom éventuel de la personne invitée, rôle proposé, message, statut et dates. Ces informations sont enregistrées sur l’appareil de la personne qui invite ; l’e-mail d’invitation est envoyé par Gmail.",
       "Documents pouvant contenir des données sensibles : selon ce que vous choisissez d’importer, vos documents peuvent comporter des données particulièrement protégées — par exemple numéro de sécurité sociale et salaire (fiches de paie), informations de santé (mutuelle, arrêts de travail, ordonnances), situation fiscale ou familiale. Ces documents ne sont traités qu’à votre initiative, pour les ranger, les comprendre et vous rappeler les échéances ; vous pouvez les supprimer à tout moment. Pour les données de santé, le traitement repose sur votre consentement explicite, que vous exprimez en important le document et pouvez retirer en le supprimant.",
       "Données techniques et de sécurité : identifiants de session, journaux techniques, adresse IP, type d’appareil ou système, horodatages, selon ce que nos prestataires enregistrent pour assurer la sécurité et le bon fonctionnement du service.",
     ],
@@ -50,16 +50,15 @@ export const privacyPolicySectionsFr: LegalSection[] = [
       "Exécution de fonctions d’aide par intelligence artificielle : assistant conversationnel, recherche dans vos documents, analyse, génération de courriers ou de contenus, dans la limite de l’espace actif et de votre offre.",
       "Amélioration de la fiabilité et de la sécurité du service ; détection d’abus ; respect d’obligations légales (conservation de preuves si la loi l’exige, réponse aux autorités dans les cas prévus).",
       "Communication avec vous concernant le service (support, messages techniques indispensables au compte).",
-      "Gestion des espaces partagés : création et administration d’un espace Professionnel par le titulaire de l’offre, envoi et suivi d’invitations, attribution de rôles, accès des membres aux contenus de l’espace selon les permissions prévues, séparation des données entre espace Personnel et espaces partagés.",
+      "Espaces : séparation des données entre espace Personnel et espace Professionnel ; préparation d’invitations et envoi de l’e-mail correspondant. Le partage d’un espace avec d’autres comptes est en cours de développement.",
     ],
   },
   {
-    title: "5. Espaces partagés et invitations (complément)",
+    title: "5. Espace Professionnel et invitations (partage en développement)",
     paragraphs: [
-      "Un même compte utilisateur peut appartenir à plusieurs espaces (Personnel, Professionnel d’une activité). Le changement d’« espace actif » dans l’application détermine quel ensemble de documents et de données métier est affiché et traité dans l’interface.",
-      "Les documents et métadonnées associés à un espace partagé peuvent être accessibles aux autres membres de cet espace, dans la limite des rôles définis par le propriétaire (ex. membre, lecture seule, collaborateur, comptable).",
-      "Les invitations sont adressées à l’e-mail de la personne invitée ; seule une personne disposant d’un compte Plaidoc lié à cette adresse peut accepter l’invitation dans l’application.",
-      "L’envoi de l’e-mail d’invitation peut transiter par la messagerie Gmail que le propriétaire a connectée : dans ce cas, Google traite l’envoi selon ses propres conditions ; Plaidoc enregistre les informations nécessaires au suivi de l’invitation.",
+      "Un compte dispose d’un espace Personnel et, avec l’offre Pro, d’un espace Professionnel. Le changement d’« espace actif » dans l’application détermine quels documents et données sont affichés et traités.",
+      "Le partage d’un espace Professionnel avec d’autres comptes est en cours de développement : l’application ne propose pas encore d’accès à vos espaces depuis un autre compte.",
+      "Si vous préparez une invitation, ses informations sont enregistrées sur votre appareil et l’e-mail est envoyé depuis la boîte Gmail que vous avez connectée ; Google traite cet envoi selon ses propres conditions. Cette invitation ne crée aujourd’hui aucun accès à votre espace sur nos serveurs.",
       "Pour plus de détails sur le fonctionnement et vos choix : écran « Espaces partagés » dans Confidentialité et légal.",
     ],
   },
@@ -69,35 +68,36 @@ export const privacyPolicySectionsFr: LegalSection[] = [
       "Exécution du contrat ou mesures précontractuelles : nécessité du traitement pour ouvrir et maintenir votre compte, stocker et afficher vos documents, appliquer les fonctionnalités que vous demandez.",
       "Obligation légale : lorsque la loi nous impose de conserver ou de communiquer certaines informations.",
       "Intérêt légitime : sécurisation des comptes et des infrastructures, lutte contre la fraude, amélioration mesurée du service, statistiques agrégées sans profilage intrusive — dans des conditions compatibles avec vos droits et attentes.",
-      "Consentement : lorsque vous connectez un service tiers (ex. Gmail) ou activez une option qui impose un consentement explicite au sens du RGPD ; vous pouvez le retirer à tout moment (sans affecter la licéité des traitements déjà réalisés).",
+      "Consentement : lorsque vous connectez un service tiers (ex. Gmail ou Outlook) ou activez une option qui impose un consentement explicite au sens du RGPD ; vous pouvez le retirer à tout moment (sans affecter la licéité des traitements déjà réalisés).",
       "Statistiques d’usage de l’application : uniquement avec votre accord ; sans accord, seuls des événements techniques nécessaires au bon fonctionnement (erreurs) sont enregistrés.",
     ],
   },
   {
     title: "7. Destinataires et sous-traitants",
     paragraphs: [
-      "Les données sont traitées par la société PLAIDOC et par des sous-traitants strictement nécessaires : Supabase, Inc. (hébergement, base de données, stockage des fichiers, authentification — serveurs dans l’Union européenne, Paris) ; OpenAI (lecture et analyse des documents, assistant Archi, rédaction de courriers — États-Unis) ; Resend (envoi des e-mails liés au compte : confirmation, mot de passe oublié — États-Unis) ; Vercel (site web et pages de connexion) ; Expo (mises à jour de l’application et notifications) ; Apple et Google (distribution de l’application et paiement des abonnements achetés dans l’App Store ou Google Play) ; RevenueCat (suivi des abonnements achetés dans l’application — États-Unis) ; Stripe (paiement des abonnements souscrits sur le site — Irlande / États-Unis) ; Sentry (rapports de plantage techniques, sans contenu de vos documents — Union européenne). Si vous les connectez : Google (Gmail) et Microsoft (Outlook) pour la lecture des pièces jointes et l’envoi d’e-mails depuis votre boîte. Pour connaître la convention collective applicable à un préavis, seul le nom de la convention est envoyé au service public du ministère du Travail (Code du travail numérique).",
+      "Les données sont traitées par la société PLAIDOC et par des sous-traitants strictement nécessaires : Supabase, Inc. (hébergement, base de données, stockage des fichiers, authentification — serveurs dans l’Union européenne, Paris) ; OpenAI (lecture et analyse des documents, assistant Archi, rédaction de courriers — États-Unis) ; Resend (envoi des e-mails liés au compte : confirmation, mot de passe oublié — États-Unis) ; Vercel (site web et pages de connexion) ; Expo (mises à jour de l’application et notifications) ; Apple et Google (distribution de l’application et paiement des abonnements achetés dans l’App Store ou Google Play) ; RevenueCat (suivi des abonnements achetés dans l’application — États-Unis) ; Stripe (paiement des abonnements souscrits sur le site — Irlande / États-Unis) ; Sentry (rapports de plantage techniques, sans contenu de vos documents — Union européenne). Si vous les connectez : Google (Gmail), pour la lecture des messages et des pièces jointes et pour les envois que vous demandez ; Microsoft (Outlook), pour la lecture des messages et des pièces jointes uniquement. Pour connaître la convention collective applicable à un préavis, seul le nom de la convention est envoyé au service public du ministère du Travail (Code du travail numérique).",
       "Ces acteurs traitent les données sur instruction documentée, dans le respect du RGPD (contrats de sous-traitance, clauses types de la Commission européenne en cas de transfert hors UE le cas échéant).",
       "Nous ne vendons pas vos données personnelles à des tiers et ne les cédons pas à des fins publicitaires.",
-      "Au sein d’un espace partagé, certaines données (documents, métadonnées, identité des membres dans l’espace) sont mises à disposition des autres membres autorisés de cet espace, sur instruction du propriétaire et selon les rôles. Ces personnes ne deviennent pas « responsables du traitement » au nom de Plaidoc pour l’exploitation globale du service, mais doivent respecter la confidentialité des contenus auxquels elles accèdent.",
+      "Le partage d’un espace avec d’autres comptes n’est pas encore proposé dans l’application : les invitations envoyées depuis l’application ne créent aucun accès à votre espace.",
     ],
   },
   {
     title: "8. Transferts hors de l’Espace économique européen",
     paragraphs: [
       "Vos documents et votre compte sont hébergés dans l’Union européenne (Paris). Certaines opérations font intervenir des prestataires situés aux États-Unis : OpenAI (analyse des documents, assistant et tri des e-mails, uniquement pour les contenus nécessaires à la demande), Resend (e-mails liés au compte), RevenueCat et Stripe (abonnements).",
-      "Ces transferts reposent sur les garanties prévues par le RGPD : décision d’adéquation (Data Privacy Framework UE–États-Unis) et/ou clauses contractuelles types de la Commission européenne. Les données transmises à l’API d’OpenAI ne sont pas utilisées pour entraîner ses modèles.",
+      "Ces transferts reposent sur les garanties prévues par le RGPD : décision d’adéquation (Data Privacy Framework UE–États-Unis) et/ou clauses contractuelles types de la Commission européenne.",
     ],
   },
   {
     title: "9. Durées de conservation",
     paragraphs: [
-      "Données de compte et contenus utilisateur : conservés tant que le compte est actif ; supprimés au plus tard sous 30 jours après une demande de suppression de compte effectuée depuis l’application (effacement immédiat des documents et du compte, élimination des copies techniques résiduelles dans ce délai), sous réserve des obligations légales de conservation (ex. obligations comptables ou probatoires si vous êtes une entité soumise à de telles règles).",
+      "Données de compte et contenus : conservés tant que le compte est actif. La suppression du compte, depuis Profil › Paramètres › « Supprimer mon compte », efface immédiatement de nos bases de données et de notre stockage : le compte et le profil, les documents et leurs fichiers, les dossiers, les signatures, les rappels et alertes, les notifications, les statistiques d’usage, les droits d’abonnement enregistrés, les clés d’accès aux boîtes mail enregistrées par Plaidoc, et l’espace Professionnel dont vous êtes le seul membre avec ses factures et ses données. Sous réserve des obligations légales de conservation qui s’imposent à PLAIDOC.",
+      "Si vous devez conserver des factures ou des documents professionnels, faites-en une copie avant de supprimer votre compte : ils sont effacés avec lui.",
+      "Ne sont pas effacés par cette suppression : les données enregistrées sur votre appareil (par exemple les invitations, voir ci-dessous) ; l’autorisation que vous avez donnée à Google ou à Microsoft, que Plaidoc ne retire pas lui-même et que vous pouvez retirer depuis votre compte chez eux ; les rapports d’erreur et avis envoyés pendant la bêta, qui sont seulement détachés de votre compte ; les copies présentes dans les sauvegardes techniques de notre hébergeur, effacées selon le cycle de ces sauvegardes.",
       "Données de facturation et de paiement de votre abonnement : conservées 10 ans (obligations comptables), puis supprimées.",
-      "Données de connexion technique / journaux : conservés au maximum 90 jours, pour la sécurité et le bon fonctionnement du service.",
+      "Journaux techniques (connexions, erreurs du serveur) : conservés par notre hébergeur pour la sécurité et le bon fonctionnement du service, selon sa durée de conservation des journaux.",
       "Conversation avec l’assistant Archi : conservée sur votre appareil pendant votre session, effacée après 30 minutes d’inactivité ou en cas de changement de compte.",
-      "Après suppression, certaines informations peuvent persister sous forme anonymisée ou agrégée à des fins statistiques, sans possibilité de vous réidentifier.",
-      "Données d’invitation et d’appartenance à un espace : conservées tant que l’espace existe et que l’invitation ou l’adhésion est pertinente ; supprimées ou anonymisées lorsque l’invitation est annulée, refusée, que le membre quitte l’espace ou que le compte concerné est supprimé, dans un délai raisonnable.",
+      "Données d’invitation : enregistrées sur l’appareil de la personne qui invite. À ce jour, l’application ne comporte pas d’effacement automatique de ces données, ni à la déconnexion ni lors de la suppression du compte. Une copie de l’e-mail d’invitation reste dans la boîte Gmail d’envoi.",
     ],
   },
   {
@@ -110,12 +110,14 @@ export const privacyPolicySectionsFr: LegalSection[] = [
   {
     title: "11. Intelligence artificielle et assistant Plaidoc",
     paragraphs: [
-      "L’assistant IA permet de dialoguer en langage naturel et d’obtenir de l’aide sur vos documents et démarches dans Plaidoc. Selon votre demande, nous pouvons transmettre votre message, un historique limité de la conversation, le type d’espace actif et des informations sur les documents concernés (titres, catégories, extraits ou métadonnées) à des prestataires de modèles d’IA agissant en sous-traitants (actuellement OpenAI). Ces données ne servent pas à entraîner leurs modèles.",
-      "Tri des e-mails : si vous connectez votre boîte mail (Gmail ou Outlook), l’IA (actuellement OpenAI) peut relire l’expéditeur, l’objet, le début du texte et le nom des pièces jointes des e-mails reçus, afin d’écarter les publicités, lettres d’information et tentatives d’arnaque et de ne vous montrer que ce qui concerne vos papiers. Le contenu des pièces jointes n’est pas transmis pour ce tri, et ces données ne servent pas à entraîner les modèles. Vous pouvez déconnecter votre boîte mail à tout moment.",
+      "L’assistant IA permet de dialoguer en langage naturel et d’obtenir de l’aide sur vos documents et démarches dans Plaidoc. Selon votre demande, nous transmettons à notre prestataire d’IA (actuellement OpenAI) les éléments nécessaires à votre demande : votre message et l’historique récent de la conversation, le type d’espace actif, des informations sur les documents concernés et, pour l’analyse d’un document, le fichier lui-même (PDF ou image, y compris une photo ou un scan).",
+      "Recherche sur internet : pour certaines questions, Archi fait une recherche sur internet par l’intermédiaire d’OpenAI. La question envoyée est reformulée de façon générale ; Plaidoc refuse d’y inclure une adresse e-mail ou le texte d’un document.",
+      "Photos reçues par e-mail : l’IA peut examiner une photo jointe à un e-mail pour savoir s’il s’agit d’un papier à ranger.",
+      "Tri des e-mails : si vous connectez votre boîte mail (Gmail ou Outlook), l’IA (actuellement OpenAI) peut relire l’expéditeur, l’objet, le début du texte et le nom des pièces jointes des e-mails reçus, afin d’écarter les publicités, lettres d’information et tentatives d’arnaque et de ne vous montrer que ce qui concerne vos papiers. Le contenu des pièces jointes n’est pas transmis pour ce tri. Vous pouvez déconnecter votre boîte mail à tout moment.",
       "L’utilisation et le transfert, par Plaidoc, des informations reçues des API Google respectent la politique relative aux données utilisateur des services API Google, y compris les exigences d’utilisation limitée (« Plaidoc’s use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements »).",
       "L’assistant est conçu pour respecter la séparation des espaces : en principe, seules les données de l’espace que vous avez sélectionné (Personnel ou Professionnel) sont prises en compte pour vos requêtes.",
       "Les réponses générées sont indicatives. Elles ne constituent pas un conseil juridique, fiscal, comptable, médical ou administratif officiel. Vous devez vérifier toute information importante avant de la utiliser ou de l’envoyer à un tiers.",
-      "Des limites d’usage (nombre de requêtes par mois) peuvent s’appliquer selon votre formule (Personnel, Pro).",
+      "Des limites d’usage s’appliquent, en nombre de demandes par minute et par jour, selon la fonction utilisée.",
       "Nous ne réalisons pas de décision produisant des effets juridiques à votre égard uniquement par traitement automatisé sans intervention humaine au sens strict de l’article 22 RGPD, sauf évolution future expressément décrite et consentie.",
       "Pour plus de détails : écran « Assistant IA » dans Confidentialité et légal.",
     ],
@@ -129,7 +131,7 @@ export const privacyPolicySectionsFr: LegalSection[] = [
       "Pour exercer vos droits : écrivez à " +
         P.contactEmail +
         " en précisant votre demande et votre identité. Nous pourrons vous demander une copie d’un justificatif d’identité en cas de doute raisonnable. Délai de réponse habituel : un mois, prolongeable selon la complexité et le volume, avec information préalable.",
-      "La suppression de compte est également proposée dans l’application (Paramètres) ; elle entraîne l’effacement des données associées dans les limites techniques du service, comme décrit dans la présente politique.",
+      "La suppression du compte est également proposée dans l’application (Profil › Paramètres › « Supprimer mon compte ») ; ce qu’elle efface, et ce qu’elle n’efface pas, est décrit à l’article 9.",
     ],
   },
   {
@@ -139,10 +141,13 @@ export const privacyPolicySectionsFr: LegalSection[] = [
     ],
   },
   {
-    title: "14. Cookies, traceurs et application mobile",
+    title: "14. Cookies, stockage sur l’appareil et dans le navigateur",
     paragraphs: [
-      "L’application mobile Plaidoc n’utilise pas de cookies de navigateur au sens des sites web. Des identifiants techniques peuvent être stockés sur l’appareil pour maintenir la session et les préférences.",
-      "Si vous accédez à des pages web Plaidoc (ex. flux OAuth Gmail), les politiques de cookies et traceurs de ces sites s’appliquent en complément ; référez-vous aux informations publiées sur ces supports.",
+      "Application iPhone et Android : Plaidoc garde sur l’appareil les éléments nécessaires à votre connexion et à vos préférences, la conversation avec Archi pendant 30 minutes, le brouillon d’inscription (sans le mot de passe) et les invitations que vous préparez (voir l’article 9).",
+      "Version web de l’application : Plaidoc garde dans le stockage de votre navigateur votre session de connexion, vos préférences, la conversation avec Archi pendant 30 minutes, le brouillon d’inscription (sans le mot de passe) et les invitations que vous préparez.",
+      "Site plaidoc.fr : le site utilise des cookies de connexion pour maintenir votre session lorsque vous vous y connectez, et garde dans votre navigateur vos préférences d’affichage, l’avancement de la présentation et, si vous utilisez son assistant, l’état de la conversation.",
+      "Statistiques d’usage : enregistrées seulement avec votre accord (article 6).",
+      "Polices de caractères : certaines pages et certains courriers générés chargent une police depuis le service Google Fonts ; votre appareil se connecte alors aux serveurs de Google, qui reçoivent son adresse IP.",
     ],
   },
   {
