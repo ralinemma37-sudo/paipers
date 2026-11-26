@@ -22,8 +22,8 @@ export function getServiceSupabase(): SupabaseClient {
   });
 }
 
-/** Origine publique QA approuvée, sinon exception (le paramètre est conservé pour les appels existants). */
-export function getAppBaseUrl(_req?: Request): string {
+/** Origine publique QA approuvée, sinon exception. Aucune donnée de la requête (Host, URL) n'est utilisée. */
+export function getAppBaseUrl(): string {
   const origin = qaAppOriginOrNull();
   if (!origin) throw new Error("qa_app_origin_not_approved");
   return origin;

@@ -7,6 +7,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import Module, { createRequire } from "node:module";
 
 // --- Faux réseau : seuls deux points d'accès fictifs existent, tout le reste est refusé et compté ---
 const FAKE_SUPABASE = "https://fake-project.invalid";
@@ -90,6 +91,7 @@ import * as gmailScan from "@/app/api/gmail/scan/route";
 import * as cronGmailScan from "@/app/api/cron/gmail-scan/route";
 import * as googleActivateWatch from "@/app/api/google/activate-watch/route";
 import * as documentsClassify from "@/app/api/documents/classify/route";
+import * as qaWebConfig from "@/lib/qaIsolation/qaWebConfig";
 
 type Handler = (req: Request) => Promise<Response>;
 
@@ -153,6 +155,51 @@ function assertNoLeak(text: string) {
 const generate = generateDocument.POST as Handler;
 const tests: { name: string; fn: () => Promise<void> | void }[] = [];
 const test = (name: string, fn: () => Promise<void> | void) => tests.push({ name, fn });
+
+// --- AF-04-C3-W1-C : deux groupes de tests distincts pour /api/generate-document ---
+// Groupe A (QA1–QA9) : garde-fous QA-A RÉELS. Le module qaWebConfig n'est pas remplacé ; la configuration de
+//   référence (qa-isolation/qa-a-approved.json) n'est ni lue autrement ni modifiée. Refus attendu avant tout traitement.
+// Groupe B (T3c, T4, T5a–T5e, T6, T7) : traitements de la route APRÈS authentification, assertions historiques
+//   inchangées. Pour les atteindre sans approuver aucune configuration, ce fichier de test charge une SECONDE
+//   instance de la route dans laquelle, pour ce seul processus de test, le module qaWebConfig est remplacé par une
+//   doublure. Dépendances simulées (et elles seules) :
+//     - qaPublicSupabaseOrNull(url, anon) : accepte la configuration factice du test (URL https://fake-project.invalid)
+//       et renvoie le faux serveur ci-dessus comme fetch ;
+//     - qaServiceApproved("OPENAI") : true (aucune autre activation).
+//   Toutes les autres exportations de qaWebConfig restent réelles. Le code livré n'est pas modifié et n'offre
+//   aucun point d'injection. Les tests du groupe B ne valident donc PAS la garde QA-A de bout en bout : elle est
+//   couverte par le groupe A.
+const localRequire = createRequire(__filename);
+function loadGenerateWithQaTestDouble(): Handler {
+  const qaFile = localRequire.resolve("@/lib/qaIsolation/qaWebConfig");
+  const isolated = [
+    localRequire.resolve("@/app/api/generate-document/route"),
+    localRequire.resolve("@/lib/server/requireWebUser"),
+    qaFile,
+  ];
+  const saved = isolated.map((f) => [f, localRequire.cache[f]] as const);
+  for (const f of isolated) delete localRequire.cache[f];
+  const qaDouble = new Module(qaFile);
+  qaDouble.filename = qaFile;
+  qaDouble.loaded = true;
+  qaDouble.exports = {
+    ...qaWebConfig,
+    qaPublicSupabaseOrNull: (url: string | undefined, anon: string | undefined) =>
+      url && anon ? { url, anon, fetch: (input: RequestInfo | URL, init?: RequestInit) => globalThis.fetch(input, init) } : null,
+    qaServiceApproved: (name: string) => name === "OPENAI",
+  };
+  localRequire.cache[qaFile] = qaDouble;
+  try {
+    return (localRequire("@/app/api/generate-document/route") as { POST: Handler }).POST;
+  } finally {
+    for (const [f, m] of saved) {
+      if (m) localRequire.cache[f] = m;
+      else delete localRequire.cache[f];
+    }
+  }
+}
+/** Route chargée avec la doublure QA (groupe B uniquement). */
+const generateAfterAuth = loadGenerateWithQaTestDouble();
 
 // T1 — les onze routes désactivées : 410 neutre, aucun service appelé, corps non lu.
 for (const r of DISABLED) {
@@ -297,7 +344,7 @@ test("T3b generate-document avec un identifiant utilisateur dans le corps : 401"
 });
 test("T3c generate-document avec un jeton refusé par le serveur d'authentification : 401", async () => {
   resetCalls();
-  const res = await generate(
+  const res = await generateAfterAuth(
     post("/api/generate-document", { type: "Lettre", details: "Bonjour" }, sessionCookie("jeton-forge", USER_A)),
   );
   assert.equal(res.status, 401);
@@ -319,10 +366,85 @@ test("T3d generate-document sans configuration Supabase : 401", async () => {
   }
 });
 
+// Groupe A — garde-fous QA-A réels (route chargée normalement, module qaWebConfig non remplacé), session valide.
+const QA_A_URL = "https://ccegqmimjymgonocswsk.supabase.co";
+const FAKE_PUBLISHABLE = "sb_publishable_FAUSSE_CLE_DE_TEST_0001";
+const FAKE_SECRET = "sb_secret_FAUSSE_CLE_DE_TEST_0001";
+async function withEnv(patch: Record<string, string | undefined>, fn: () => Promise<void> | void) {
+  const saved: Record<string, string | undefined> = {};
+  for (const k of Object.keys(patch)) {
+    saved[k] = process.env[k];
+    if (patch[k] === undefined) delete process.env[k];
+    else process.env[k] = patch[k];
+  }
+  try {
+    await fn();
+  } finally {
+    for (const k of Object.keys(saved)) {
+      if (saved[k] === undefined) delete process.env[k];
+      else process.env[k] = saved[k];
+    }
+  }
+}
+async function assertRealQaRefusal(body: unknown) {
+  resetCalls();
+  const req = post("/api/generate-document", body, sessionCookie(VALID_TOKEN, USER_A));
+  const res = await generate(req);
+  assert.equal(res.status, 401);
+  assert.deepEqual(await res.json(), { error: "unauthorized" });
+  assert.equal(req.bodyUsed, false, "corps lu avant le refus de la garde");
+  assert.equal(calls.auth + calls.openai + calls.other.length, 0, "appel externe malgré le refus de la garde");
+}
+const LEGIT = { type: "Lettre", details: "Bonjour" };
+test("QA1 garde réelle : URL Supabase invalide → 401, aucun appel, corps non lu", () =>
+  withEnv({ NEXT_PUBLIC_PLAIDOC_ENV: "qa-a", NEXT_PUBLIC_SUPABASE_URL: "pas-une-url" }, () => assertRealQaRefusal(LEGIT)));
+test("QA2 garde réelle : URL non approuvée (hors QA-A) → 401, aucun appel", () =>
+  withEnv({ NEXT_PUBLIC_PLAIDOC_ENV: "qa-a", NEXT_PUBLIC_SUPABASE_URL: FAKE_SUPABASE }, () => assertRealQaRefusal(LEGIT)));
+test("QA3 garde réelle : mode QA absent (NEXT_PUBLIC_PLAIDOC_ENV) → 401", () =>
+  withEnv({ NEXT_PUBLIC_PLAIDOC_ENV: undefined, NEXT_PUBLIC_SUPABASE_URL: QA_A_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY: FAKE_PUBLISHABLE }, () =>
+    assertRealQaRefusal(LEGIT)));
+test("QA4 garde réelle : clé publique absente → 401", () =>
+  withEnv({ NEXT_PUBLIC_PLAIDOC_ENV: "qa-a", NEXT_PUBLIC_SUPABASE_URL: QA_A_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY: undefined }, () =>
+    assertRealQaRefusal(LEGIT)));
+test("QA5 garde réelle : QA-A exacte mais clé publique non approuvée → 401", () =>
+  withEnv({ NEXT_PUBLIC_PLAIDOC_ENV: "qa-a", NEXT_PUBLIC_SUPABASE_URL: QA_A_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY: FAKE_PUBLISHABLE }, () =>
+    assertRealQaRefusal(LEGIT)));
+test("QA6 garde réelle : clé privilégiée présentée comme publique → 401", () =>
+  withEnv({ NEXT_PUBLIC_PLAIDOC_ENV: "qa-a", NEXT_PUBLIC_SUPABASE_URL: QA_A_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY: FAKE_SECRET }, () =>
+    assertRealQaRefusal(LEGIT)));
+test("QA7 garde réelle : raisons de refus exactes (evaluateQaPublicSupabase)", () =>
+  withEnv({ NEXT_PUBLIC_PLAIDOC_ENV: "qa-a" }, async () => {
+    const reason = (u: string | undefined, k: string | undefined) => {
+      const r = qaWebConfig.evaluateQaPublicSupabase(u, k) as { ok: boolean; reason?: string };
+      assert.equal(r.ok, false);
+      return r.reason;
+    };
+    assert.equal(reason("pas-une-url", FAKE_PUBLISHABLE), "supabase_url_not_qa_a");
+    assert.equal(reason(FAKE_SUPABASE, FAKE_PUBLISHABLE), "supabase_url_not_qa_a");
+    assert.equal(reason(undefined, FAKE_PUBLISHABLE), "supabase_url_missing");
+    assert.equal(reason(QA_A_URL, undefined), "public_key_missing");
+    assert.equal(reason(QA_A_URL, FAKE_PUBLISHABLE), "public_key_not_approved");
+    assert.equal(reason(QA_A_URL, FAKE_SECRET), "public_key_privileged");
+    await withEnv({ NEXT_PUBLIC_PLAIDOC_ENV: undefined }, () => {
+      assert.equal(reason(QA_A_URL, FAKE_PUBLISHABLE), "app_env_missing");
+    });
+  }));
+test("QA8 garde réelle : la requête légitime de T4 et un corps de 25 000 caractères sont refusés avant traitement", async () => {
+  await assertRealQaRefusal({ type: "Lettre de résiliation", details: "Résilier mon abonnement fictif." });
+  await assertRealQaRefusal({ type: "Lettre", details: "ok", bourrage: "z".repeat(25000) });
+});
+test("QA9 OpenAI : seule une activation explicite « approved:AUT-… » est acceptée (qaServiceApproved réel)", async () => {
+  for (const v of [undefined, "", "1", "true", "yes", "approved", "approved:", "approved:aut-x"]) {
+    await withEnv({ QA_A_ALLOW_OPENAI: v }, () => {
+      assert.equal(qaWebConfig.qaServiceApproved("OPENAI"), false, `valeur acceptée à tort : ${String(v)}`);
+    });
+  }
+});
+
 // T4 — parcours légitime de la page Rédiger.
 test("T4 generate-document connecté : 200 { text }, un seul appel OpenAI", async () => {
   resetCalls();
-  const res = await generate(
+  const res = await generateAfterAuth(
     post(
       "/api/generate-document",
       { type: "Lettre de résiliation", details: "Résilier mon abonnement fictif." },
@@ -342,7 +464,7 @@ test("T4 generate-document connecté : 200 { text }, un seul appel OpenAI", asyn
 // T5 — entrées trop volumineuses : 413 avant OpenAI.
 test("T5a details de 8 001 caractères : 413, OpenAI non appelé", async () => {
   resetCalls();
-  const res = await generate(
+  const res = await generateAfterAuth(
     post("/api/generate-document", { type: "Lettre", details: "x".repeat(8001) }, sessionCookie(VALID_TOKEN, USER_A)),
   );
   assert.equal(res.status, 413);
@@ -350,7 +472,7 @@ test("T5a details de 8 001 caractères : 413, OpenAI non appelé", async () => {
 });
 test("T5b type de 201 caractères : 413, OpenAI non appelé", async () => {
   resetCalls();
-  const res = await generate(
+  const res = await generateAfterAuth(
     post("/api/generate-document", { type: "t".repeat(201), details: "ok" }, sessionCookie(VALID_TOKEN, USER_A)),
   );
   assert.equal(res.status, 413);
@@ -358,7 +480,7 @@ test("T5b type de 201 caractères : 413, OpenAI non appelé", async () => {
 });
 test("T5c limites exactes (200 / 8 000) acceptées", async () => {
   resetCalls();
-  const res = await generate(
+  const res = await generateAfterAuth(
     post(
       "/api/generate-document",
       { type: "t".repeat(200), details: "d".repeat(8000) },
@@ -370,7 +492,7 @@ test("T5c limites exactes (200 / 8 000) acceptées", async () => {
 });
 test("T5d corps brut de plus de 20 000 caractères : 413, OpenAI non appelé", async () => {
   resetCalls();
-  const res = await generate(
+  const res = await generateAfterAuth(
     post(
       "/api/generate-document",
       { type: "Lettre", details: "ok", bourrage: "z".repeat(25000) },
@@ -383,7 +505,7 @@ test("T5d corps brut de plus de 20 000 caractères : 413, OpenAI non appelé", a
 test("T5e champs absents ou non textuels : 400, OpenAI non appelé", async () => {
   resetCalls();
   for (const body of [{ type: "Lettre" }, { type: 12, details: "x" }, "pas du json"]) {
-    const res = await generate(post("/api/generate-document", body, sessionCookie(VALID_TOKEN, USER_A)));
+    const res = await generateAfterAuth(post("/api/generate-document", body, sessionCookie(VALID_TOKEN, USER_A)));
     assert.equal(res.status, 400);
   }
   assert.equal(calls.openai, 0);
@@ -395,7 +517,7 @@ test("T6 clé OpenAI absente : 503, aucune fuite", async () => {
   const saved = process.env.OPENAI_API_KEY;
   delete process.env.OPENAI_API_KEY;
   try {
-    const res = await generate(
+    const res = await generateAfterAuth(
       post("/api/generate-document", { type: "Lettre", details: "Bonjour" }, sessionCookie(VALID_TOKEN, USER_A)),
     );
     assert.equal(res.status, 503);
@@ -410,7 +532,7 @@ test("T6 clé OpenAI absente : 503, aucune fuite", async () => {
 test("T7 erreur OpenAI : 500 « Erreur IA », aucun message interne", async () => {
   resetCalls();
   openaiMode = "error";
-  const res = await generate(
+  const res = await generateAfterAuth(
     post("/api/generate-document", { type: "Lettre", details: "Bonjour" }, sessionCookie(VALID_TOKEN, USER_A)),
   );
   assert.equal(res.status, 500);

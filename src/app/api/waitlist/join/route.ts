@@ -101,7 +101,7 @@ export async function POST(req: Request) {
       .ilike("email", email)
       .maybeSingle();
 
-    const baseUrl = getAppBaseUrl(req);
+    const baseUrl = getAppBaseUrl();
 
     if (existing?.confirmed) {
       return NextResponse.json({
