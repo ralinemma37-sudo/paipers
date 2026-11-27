@@ -2,7 +2,7 @@
   "schema": 1,
   "supabaseRef": "ccegqmimjymgonocswsk",
   "supabaseUrl": "https://ccegqmimjymgonocswsk.supabase.co",
-  "approvedPublicKeySha256": [],
+  "approvedPublicKeySha256": ["8eee60c3a1375e29bf649678c75ee670931390df17b25db18a176f1dac90a8c7"],
   "approvedWebOrigins": [],
   "approvedLoopbackOrigins": ["http://localhost:3000", "http://127.0.0.1:3000"],
   "easProjectId": null,
