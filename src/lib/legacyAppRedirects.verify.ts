@@ -103,7 +103,7 @@ pass();
 
 // Configuration : redirections branchées, en-têtes et réécritures existants inchangés.
 const config = readFileSync(join(__dirname, "../../next.config.ts"), "utf8");
-assert.ok(config.includes("return LEGACY_APP_REDIRECTS;"));
+assert.ok(config.includes("return [...IMAP_CLOSED_REDIRECTS, ...LEGACY_APP_REDIRECTS];"));
 assert.ok(config.includes('{ source: "/app", destination: "/app/index.html" }'));
 assert.ok(config.includes('{ source: "/app/:path*", destination: "/app/index.html" }'));
 assert.ok(config.includes('source: "/waitlist/confirm"') && config.includes('value: "no-referrer"') && config.includes('value: "no-store"'));

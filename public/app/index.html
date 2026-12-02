@@ -2,6 +2,251 @@
 <html lang="fr" translate="no">
   <head>
     <meta charset="utf-8" />
+    <script id="plaidoc-sec-imap-01-m1">
+      /*
+       * SEC-IMAP-01 — M1 (30/11/2026). Connexion IMAP retirée : accès à l'écran neutralisés, nouvelles écritures refusées, anciennes clés retirées
+       * PAR LEUR NOM (jamais lues, jamais transmises, jamais journalisées). Mesure immédiate : ce n'est pas une protection absolue (voir M2).
+       * À CONSERVER après tout nouvel export de l'appli : cette page est produite par l'export Expo. Essai : src/lib/imapClosure.verify.ts
+       */
+      (function () {
+        "use strict";
+        var PREFIXE = "paipers_imap_mailboxes_v1_";
+        var AVIS = "plaidoc_avis_imap_v1"; // « a_lire » ou « lu » : aucun compte, aucun secret
+        var MAILS = "/app/profil/emails";
+        var TEXTE =
+          "La connexion IMAP n'est plus disponible. Si vous avez précédemment enregistré un mot de passe de messagerie dans Plaidoc via cette méthode, nous vous recommandons de le modifier ou de révoquer le mot de passe d'application auprès de votre fournisseur de messagerie. Vos documents déjà importés restent disponibles. Les connexions Gmail et Outlook ne sont pas concernées par cette désactivation.";
+        var ECHEC = "Le nettoyage des anciens réglages IMAP n'a pas pu être vérifié sur cet appareil. Une nouvelle tentative aura lieu.";
+        var aNettoyer = false; // nettoyage impossible ou non vérifié
+        var aLire = false;
+
+        // --- adresses : uniquement l'écran IMAP de l'appli (groupes « (tabs) », encodages, barres finales, sous-chemins compris)
+        function estImap(adresse) {
+          try {
+            var u = new URL(String(adresse), window.location.href);
+            if (u.origin !== window.location.origin) return false;
+            var p = u.pathname;
+            for (var i = 0; i < 3; i++) {
+              var q;
+              try {
+                q = decodeURIComponent(p);
+              } catch (e) {
+                break;
+              }
+              if (q === p) break;
+              p = q;
+            }
+            var s = p
+              .toLowerCase()
+              .split(/[\/\\]+/)
+              .filter(function (x) {
+                return x !== "" && x !== "." && !/^\(.*\)$/.test(x);
+              });
+            return s[0] === "app" && s[1] === "profil" && s[2] === "imap";
+          } catch (e) {
+            return false;
+          }
+        }
+        function estMails() {
+          return /^\/app\/(\((?:tabs)\)\/)?profil\/emails\/?$/.test(window.location.pathname);
+        }
+
+        // --- nettoyage par nom : aucune valeur n'est lue
+        function nettoyer() {
+          var trouve = 0;
+          try {
+            var l = window.localStorage;
+            var noms = [];
+            for (var i = 0; i < l.length; i++) {
+              var k = l.key(i);
+              if (k !== null && k.indexOf(PREFIXE) === 0) noms.push(k);
+            }
+            trouve = noms.length;
+            for (var j = 0; j < noms.length; j++) {
+              try {
+                l.removeItem(noms[j]);
+              } catch (e) {}
+            }
+            var reste = false;
+            for (var m = 0; m < l.length; m++) {
+              var n = l.key(m);
+              if (n !== null && n.indexOf(PREFIXE) === 0) reste = true;
+            }
+            aNettoyer = reste;
+          } catch (e) {
+            aNettoyer = true;
+          }
+          if (trouve > 0) signaler();
+          return trouve;
+        }
+
+        // --- avis : présence d'anciens réglages, ou tentative d'accès ou d'enregistrement
+        function signaler() {
+          aLire = true;
+          try {
+            window.localStorage.setItem(AVIS, "a_lire");
+          } catch (e) {}
+          afficher();
+        }
+        function etatAvis() {
+          try {
+            return window.localStorage.getItem(AVIS);
+          } catch (e) {
+            return null;
+          }
+        }
+
+        // --- écritures : refus par une erreur (jamais ignorées : l'appli annoncerait un succès)
+        try {
+          var ecrire = Storage.prototype.setItem;
+          var garde = function setItem(nom, valeur) {
+            if (arguments.length < 2) return ecrire.apply(this, arguments);
+            var n = String(nom);
+            if (n.indexOf(PREFIXE) === 0) {
+              window.setTimeout(signaler, 0);
+              throw new DOMException("Connexion IMAP indisponible", "NotAllowedError");
+            }
+            return ecrire.call(this, n, valeur);
+          };
+          Object.defineProperty(Storage.prototype, "setItem", { value: garde, writable: true, enumerable: true, configurable: true });
+        } catch (e) {}
+
+        // --- navigation : l'écran IMAP n'est jamais laissé affiché (rechargement sur « Mails », sans boucle : « Mails » n'est pas l'écran IMAP)
+        var enCours = false;
+        function renvoyer() {
+          if (enCours) return;
+          enCours = true;
+          signaler();
+          try {
+            window.location.replace(MAILS);
+          } catch (e) {
+            enCours = false;
+          }
+        }
+        ["pushState", "replaceState"].forEach(function (nom) {
+          try {
+            var origine = window.history[nom];
+            window.history[nom] = function (etat, titre, adresse) {
+              if (adresse !== undefined && adresse !== null && estImap(adresse)) {
+                renvoyer();
+                return undefined;
+              }
+              var r = origine.apply(this, arguments);
+              window.setTimeout(lien, 0);
+              return r;
+            };
+          } catch (e) {}
+        });
+        // Adresse directe non arrêtée par le serveur : corrigée AVANT le démarrage de l'appli (le paquet est « defer »).
+        try {
+          if (estImap(window.location.href)) {
+            aLire = true;
+            window.history.replaceState(null, "", MAILS);
+          }
+        } catch (e) {}
+        window.addEventListener(
+          "popstate",
+          function (e) {
+            if (estImap(window.location.href)) {
+              e.stopImmediatePropagation();
+              renvoyer();
+            } else window.setTimeout(lien, 0);
+          },
+          true
+        );
+
+        function reprise() {
+          nettoyer();
+          if (estImap(window.location.href)) renvoyer();
+        }
+        window.addEventListener("pageshow", function (e) {
+          enCours = false;
+          reprise();
+        });
+        window.addEventListener("focus", reprise);
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible") reprise();
+        });
+        // Un autre onglet a écrit : seul le NOM est regardé ; la valeur fournie par l'événement n'est jamais lue.
+        window.addEventListener("storage", function (e) {
+          if (e.key === null || String(e.key).indexOf(PREFIXE) === 0) nettoyer();
+        });
+
+        // --- avis affiché hors de la racine de l'appli, fermable ; toujours retrouvable depuis « Mails »
+        var boite = null;
+        var acces = null;
+        function style(el, regles) {
+          for (var k in regles) el.style[k] = regles[k];
+        }
+        function fermer() {
+          aLire = false;
+          try {
+            window.localStorage.setItem(AVIS, "lu");
+          } catch (e) {}
+          if (boite && boite.parentNode) boite.parentNode.removeChild(boite);
+          boite = null;
+          lien();
+        }
+        function afficher() {
+          try {
+            if (!document.body || boite) return;
+            boite = document.createElement("section");
+            boite.id = "plaidoc-avis-imap";
+            boite.setAttribute("role", "status");
+            boite.setAttribute("aria-label", "Information sur la connexion IMAP");
+            style(boite, { position: "fixed", left: "16px", right: "16px", bottom: "calc(16px + env(safe-area-inset-bottom, 0px))", maxWidth: "560px", maxHeight: "70vh", overflow: "auto", margin: "0 auto", padding: "16px 18px", background: "#ffffff", color: "#1a1a1a", border: "1px solid #d9cfe0", borderRadius: "18px", boxShadow: "0 10px 30px rgba(73, 54, 83, 0.22)", font: "14px/20px system-ui, -apple-system, 'Segoe UI', sans-serif", zIndex: "2147483000" });
+            var t = document.createElement("p");
+            t.textContent = TEXTE;
+            style(t, { margin: "0 0 12px" });
+            boite.appendChild(t);
+            if (aNettoyer) {
+              var x = document.createElement("p");
+              x.textContent = ECHEC;
+              style(x, { margin: "0 0 12px" });
+              boite.appendChild(x);
+            }
+            var b = document.createElement("button");
+            b.type = "button";
+            b.textContent = "Fermer";
+            style(b, { minHeight: "44px", padding: "0 18px", border: "0", borderRadius: "14px", background: "#493653", color: "#ffffff", font: "600 14px system-ui, -apple-system, 'Segoe UI', sans-serif", cursor: "pointer" });
+            b.addEventListener("click", fermer);
+            boite.appendChild(b);
+            document.body.appendChild(boite);
+            lien();
+          } catch (e) {}
+        }
+        function lien() {
+          try {
+            if (!document.body) return;
+            var montrer = estMails() && !boite;
+            if (montrer && !acces) {
+              acces = document.createElement("button");
+              acces.id = "plaidoc-acces-imap";
+              acces.type = "button";
+              acces.textContent = "Connexion IMAP : information";
+              style(acces, { position: "fixed", right: "16px", top: "calc(12px + env(safe-area-inset-top, 0px))", minHeight: "36px", padding: "0 14px", border: "1px solid #d9cfe0", borderRadius: "18px", background: "#ffffff", color: "#493653", font: "600 12px system-ui, -apple-system, 'Segoe UI', sans-serif", cursor: "pointer", zIndex: "2147482999" });
+              acces.addEventListener("click", afficher);
+              document.body.appendChild(acces);
+            } else if (!montrer && acces) {
+              acces.parentNode.removeChild(acces);
+              acces = null;
+            }
+          } catch (e) {}
+        }
+
+        nettoyer();
+        var tentatives = 0;
+        var reessai = window.setInterval(function () {
+          if (!aNettoyer || ++tentatives > 12) window.clearInterval(reessai);
+          else nettoyer();
+        }, 5000);
+        function pret() {
+          if (aLire || etatAvis() === "a_lire") signaler();
+          lien();
+        }
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pret);
+        else pret();
+      })();
+    </script>
     <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
     <meta name="google" content="notranslate" />

@@ -86,8 +86,20 @@ export default function EmailsPage() {
           </p>
           <div className="paipers-elevated-card" style={{ opacity: 0.7 }}>
             <p className="paipers-text-muted" style={{ margin: 0, fontSize: 13, lineHeight: "18px" }}>
-              iCloud Mail, Yahoo, Orange, SFR, La Poste, Free/Zimbra et IMAP personnalisé sont
-              disponibles sur mobile. Non branchés sur le web pour le moment.
+              iCloud Mail, Yahoo, Orange, SFR, La Poste, Free/Zimbra et les autres messageries ne sont pas
+              disponibles pour le moment.
+            </p>
+          </div>
+
+          {/* SEC-IMAP-01 (M1) : information toujours accessible, même après fermeture de l’avis. */}
+          <div className="paipers-elevated-card" id="connexion-imap" style={{ padding: 16, marginTop: 10 }}>
+            <p style={{ fontWeight: 800, margin: 0, fontSize: 15 }}>Connexion IMAP</p>
+            <p className="paipers-text-muted" style={{ margin: "4px 0 0", fontSize: 13, lineHeight: "18px" }}>
+              La connexion IMAP n’est plus disponible. Si vous avez précédemment enregistré un mot de passe de
+              messagerie dans Plaidoc via cette méthode, nous vous recommandons de le modifier ou de révoquer le
+              mot de passe d’application auprès de votre fournisseur de messagerie. Vos documents déjà importés
+              restent disponibles. Les connexions Gmail et Outlook ne sont pas concernées par cette
+              désactivation.
             </p>
           </div>
         </div>

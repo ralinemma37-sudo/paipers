@@ -1,6 +1,16 @@
 import type { NextConfig } from "next";
 import { LEGACY_APP_REDIRECTS } from "./src/lib/legacyAppRedirects";
 
+/**
+ * SEC-IMAP-01 (M1) : écran IMAP retiré. Adresses exactes seulement (groupe « (tabs) » compris) ; Gmail, Outlook et « Mails » inchangés.
+ * Complété par le script de public/app/index.html (autres formes, navigation interne). Toujours AVANT les autres redirections.
+ */
+const IMAP_CLOSED_REDIRECTS = ["/app/profil/imap/:reste*", "/app/\\(tabs\\)/profil/imap/:reste*", "/app/%28tabs%29/profil/imap/:reste*"].map((source) => ({
+  source,
+  destination: "/app/profil/emails",
+  permanent: false,
+}));
+
 const nextConfig: NextConfig = {
   reactCompiler: true,
   /**
@@ -9,7 +19,7 @@ const nextConfig: NextConfig = {
    */
   /** Phase 2B : anciennes pages de l’appli → /app (307 temporaires). Voir src/lib/legacyAppRedirects.ts. */
   async redirects() {
-    return LEGACY_APP_REDIRECTS;
+    return [...IMAP_CLOSED_REDIRECTS, ...LEGACY_APP_REDIRECTS];
   },
   async rewrites() {
     return [
